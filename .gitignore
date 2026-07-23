@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.env
+data/raw/
+data/yolo/
+data/augmented/
+models/
+runs/
+*.pt
+*.onnx
+*.engine
+wandb/
+.vscode/
+.DS_Store

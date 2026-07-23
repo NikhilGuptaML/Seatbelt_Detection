@@ -1,0 +1,8 @@
+path: ../data/yolo
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: seatbelt
+  1: no_seatbelt
+nc: 2

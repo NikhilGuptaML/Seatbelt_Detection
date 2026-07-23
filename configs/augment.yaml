@@ -1,0 +1,101 @@
+target_count_per_image: 5
+seed: 42
+
+lightning:
+  - RandomBrightnessContrast:
+      brightness_limit: 0.3
+      contrast_limit: 0.3
+      p: 0.5
+  - RandomGamma:
+      gamma_limit: [70, 130]
+      p: 0.4
+  - CLAHE:
+      clip_limit: 4.0
+      tile_grid_size: [8, 8]
+      p: 0.3
+
+blur:
+  - MotionBlur:
+      blur_limit: 7
+      p: 0.3
+  - GaussianBlur:
+      blur_limit: 7
+      p: 0.3
+  - DefocusBlur:
+      p: 0.2
+
+camera_quality:
+  - GaussNoise:
+      var_limit: [10.0, 50.0]
+      p: 0.4
+  - ISONoise:
+      color_shift: [0.01, 0.05]
+      intensity: [0.1, 0.5]
+      p: 0.3
+  - ImageCompression:
+      quality_lower: 30
+      quality_upper: 90
+      p: 0.4
+  - Downscale:
+      scale_min: 0.5
+      scale_max: 0.9
+      interpolation: 1
+      p: 0.2
+
+viewpoint:
+  - Rotate:
+      limit: 10
+      p: 0.4
+  - ShiftScaleRotate:
+      shift_limit: 0.0625
+      scale_limit: 0.1
+      rotate_limit: 10
+      p: 0.4
+  - Perspective:
+      scale: 0.05
+      p: 0.2
+
+weather_windshield:
+  - RandomRain:
+      slant_lower: -10
+      slant_upper: 10
+      drop_length: 20
+      drop_width: 1
+      drop_color: [200, 200, 200]
+      blur_value: 3
+      brightness_coefficient: 0.7
+      p: 0.2
+  - RandomFog:
+      fog_coef_lower: 0.1
+      fog_coef_upper: 0.4
+      alpha_coef: 0.08
+      p: 0.2
+  - RandomSunFlare:
+      flare_roi: [0, 0, 1, 0.5]
+      angle_lower: 0
+      angle_upper: 1
+      num_flare_circles_lower: 6
+      num_flare_circles_upper: 10
+      p: 0.15
+  - RandomShadow:
+      num_shadows_lower: 1
+      num_shadows_upper: 2
+      shadow_dimension: 5
+      p: 0.2
+
+occlusion:
+  - CoarseDropout:
+      max_holes: 8
+      max_height: 32
+      max_width: 32
+      min_holes: 1
+      min_height: 8
+      min_width: 8
+      fill_value: 0
+      p: 0.4
+  - GridMask:
+      num_grid: 3
+      fill_value: 0
+      rotate: 15
+      mode: 0
+      p: 0.2
