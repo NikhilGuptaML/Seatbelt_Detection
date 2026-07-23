@@ -5,11 +5,10 @@ Requires ROBOFLOW_API_KEY environment variable.
 """
 import os
 import sys
-import yaml
 from pathlib import Path
 from roboflow import Roboflow
 
-# Dataset configurations - UPDATE THESE with your actual workspace/project/version
+# UPDATE THESE with your actual workspace/project/version
 DATASETS = [
     {"workspace": "YOUR_WORKSPACE", "project": "seatbelt-dataset-1", "version": 1, "name": "roboflow_1"},
     {"workspace": "YOUR_WORKSPACE", "project": "seatbelt-dataset-2", "version": 1, "name": "roboflow_2"},
