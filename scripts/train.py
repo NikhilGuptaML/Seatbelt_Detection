@@ -2,6 +2,7 @@
 """
 Train YOLO11m on seatbelt detection dataset.
 """
+import shutil
 import yaml
 import torch
 from pathlib import Path
@@ -91,7 +92,6 @@ def main():
     last_src = Path(train_cfg["project"]) / train_cfg["name"] / "weights" / "last.pt"
 
     if best_src.exists():
-        import shutil
         shutil.copy2(best_src, models_dir / "best.pt")
         print(f"Copied best.pt to {models_dir / 'best.pt'}")
 

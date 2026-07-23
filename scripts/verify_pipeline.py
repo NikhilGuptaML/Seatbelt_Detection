@@ -34,17 +34,24 @@ def verify_splits():
         print("✓ No data leakage between splits")
 
     # Check val/test not in augmented
-    aug_images = set(p.name for p in Path("data/augmented/images/train").glob("*"))
-    val_in_aug = val_set & aug_images
-    test_in_aug = test_set & aug_images
+    aug_dir = Path("data/augmented/images/train")
+    if aug_dir.exists():
+        aug_images = set(p.name for p in aug_dir.glob("*"))
+        # Compare using just filenames (splits.json stores relative names)
+        val_names = set(Path(f).name for f in splits["splits"]["val"])
+        test_names = set(Path(f).name for f in splits["splits"]["test"])
+        val_in_aug = val_names & aug_images
+        test_in_aug = test_names & aug_images
 
-    if val_in_aug:
-        print(f"WARNING: {len(val_in_aug)} val images found in augmented train")
-    if test_in_aug:
-        print(f"WARNING: {len(test_in_aug)} test images found in augmented train")
+        if val_in_aug:
+            print(f"WARNING: {len(val_in_aug)} val images found in augmented train")
+        if test_in_aug:
+            print(f"WARNING: {len(test_in_aug)} test images found in augmented train")
 
-    if not (val_in_aug or test_in_aug):
-        print("✓ Val/Test not in augmented train set")
+        if not (val_in_aug or test_in_aug):
+            print("✓ Val/Test not in augmented train set")
+    else:
+        print("⚠ Augmented directory not found, skipping leakage check")
 
 def verify_classes():
     """Check class distribution in each split."""

@@ -4,12 +4,13 @@ Remove near-duplicate images using perceptual hashing (pHash).
 Only runs on TRAIN set - val/test are never modified.
 """
 import json
-import shutil
 from pathlib import Path
 from imagededup.methods import PHash
 from tqdm import tqdm
 
-THRESHOLD = 0.85  # pHash similarity threshold (0-1, higher = more similar)
+from constants import glob_images
+
+MAX_DISTANCE_THRESHOLD = 10  # pHash Hamming distance (0-64, lower = stricter)
 
 def main():
     train_images = Path("data/yolo/images/train")
@@ -24,22 +25,21 @@ def main():
     # Initialize pHash
     phasher = PHash()
 
-    # Generate hashes for all images
-    image_files = list(train_images.glob("*.jpg")) + list(train_images.glob("*.png")) + list(train_images.glob("*.jpeg"))
+    # Generate hashes for all images using parallel encoding
+    image_files = glob_images(train_images)
     print(f"Found {len(image_files)} images")
 
-    # Compute hashes
-    encodings = {}
-    for img_file in tqdm(image_files, desc="Computing hashes"):
-        try:
-            encodings[str(img_file)] = phasher.encode_image(str(img_file))
-        except Exception as e:
-            print(f"  Error hashing {img_file}: {e}")
+    # Use encode_images for parallel processing (much faster than one-by-one)
+    encodings = phasher.encode_images(image_dir=str(train_images))
+    print(f"Computed {len(encodings)} hashes")
 
-    # Find duplicates
-    duplicates = phasher.find_duplicates(encodings=encodings, threshold=THRESHOLD)
+    # Find duplicates using correct API parameter names
+    duplicates = phasher.find_duplicates(
+        encoding_map=encodings,
+        max_distance_threshold=MAX_DISTANCE_THRESHOLD,
+    )
 
-    # Build removal list (keep lexicographically first, remove rest)
+    # Build removal list (keep lexicographically first filename, remove rest)
     to_remove = set()
     for img, dupes in duplicates.items():
         for dupe in dupes:
@@ -52,13 +52,13 @@ def main():
 
     # Remove files
     removed = []
-    for img_path in to_remove:
-        img_file = Path(img_path)
-        label_file = train_labels / f"{img_file.stem}.txt"
+    for img_name in to_remove:
+        img_file = train_images / img_name
+        label_file = train_labels / f"{Path(img_name).stem}.txt"
 
         removed.append({
-            "image": str(img_file.relative_to(train_images)),
-            "label": str(label_file.relative_to(train_labels)) if label_file.exists() else None
+            "image": img_name,
+            "label": label_file.name if label_file.exists() else None
         })
 
         if img_file.exists():
@@ -67,18 +67,19 @@ def main():
             label_file.unlink()
 
     # Save log
+    remaining_count = len(encodings) - len(removed)
     log = {
-        "threshold": THRESHOLD,
-        "total_images": len(image_files),
+        "max_distance_threshold": MAX_DISTANCE_THRESHOLD,
+        "total_images": len(encodings),
         "removed_count": len(removed),
-        "remaining_count": len(image_files) - len(removed),
+        "remaining_count": remaining_count,
         "removed_files": removed
     }
     with open("data/dedup_log.json", "w") as f:
         json.dump(log, f, indent=2)
 
     print(f"Removed {len(removed)} duplicates")
-    print(f"Remaining: {log['remaining_count']} images")
+    print(f"Remaining: {remaining_count} images")
     print(f"Log saved to data/dedup_log.json")
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@
 Evaluate best model on test set, export to ONNX/TorchScript, generate metrics.
 """
 import json
+import shutil
 import yaml
 from pathlib import Path
 from ultralytics import YOLO
@@ -47,13 +48,21 @@ def main():
         "mAP50-95": float(results.box.map),
         "precision": float(results.box.mp),
         "recall": float(results.box.mr),
-        "f1": float(results.box.map50 * 2 * results.box.mr / (results.box.mp + results.box.mr)) if (results.box.mp + results.box.mr) > 0 else 0,
+        "f1": float(2 * results.box.mp * results.box.mr / (results.box.mp + results.box.mr)) if (results.box.mp + results.box.mr) > 0 else 0,
     }
 
     # Per-class metrics
-    for i, name in enumerate(["seatbelt", "no_seatbelt"]):
-        metrics[f"{name}_precision"] = float(results.box.ap_class_index[i]) if i < len(results.box.ap_class_index) else 0
-        metrics[f"{name}_recall"] = float(results.box.ap[i]) if i < len(results.box.ap) else 0
+    class_names = ["seatbelt", "no_seatbelt"]
+    if hasattr(results.box, 'p') and hasattr(results.box, 'r'):
+        per_class_p = results.box.p  # per-class precision array
+        per_class_r = results.box.r  # per-class recall array
+        for i, name in enumerate(class_names):
+            metrics[f"{name}_precision"] = float(per_class_p[i]) if i < len(per_class_p) else 0
+            metrics[f"{name}_recall"] = float(per_class_r[i]) if i < len(per_class_r) else 0
+    else:
+        for name in class_names:
+            metrics[f"{name}_precision"] = 0
+            metrics[f"{name}_recall"] = 0
 
     print("\nTest Set Metrics:")
     for k, v in metrics.items():
@@ -80,7 +89,6 @@ def main():
     print(f"TorchScript model saved to: {ts_path}")
 
     # Copy exports to models/
-    import shutil
     for ext in [".onnx", ".torchscript"]:
         for src in Path(".").glob(f"*{ext}"):
             dst = Path("models") / src.name

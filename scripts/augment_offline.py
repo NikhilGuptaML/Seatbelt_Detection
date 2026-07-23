@@ -10,9 +10,10 @@ import numpy as np
 from pathlib import Path
 from tqdm import tqdm
 import albumentations as A
-from albumentations.core.composition import Compose
 import random
-import shutil
+
+from constants import glob_images
+
 
 def load_augment_config(config_path):
     """Load and parse augment.yaml into Albumentations transforms."""
@@ -21,7 +22,7 @@ def load_augment_config(config_path):
 
     # Flatten all categories into list of (name, transform) tuples
     transforms = []
-    for category in ["lightning", "blur", "camera_quality", "viewpoint", "weather_windshield", "occlusion"]:
+    for category in ["lighting", "blur", "camera_quality", "viewpoint", "weather_windshield", "occlusion"]:
         if category in config:
             for item in config[category]:
                 for name, params in item.items():
@@ -41,7 +42,7 @@ def apply_augmentation(image, bboxes, transforms, n_augs=2):
     selected = random.sample(transforms, min(n_augs, len(transforms)))
     selected = [t[1] for t in selected]
 
-    aug = Compose(
+    aug = A.Compose(
         selected,
         bbox_params=A.BboxParams(format='yolo', label_fields=['class_labels']),
         p=1.0
@@ -74,10 +75,11 @@ def main():
     dst_images.mkdir(parents=True, exist_ok=True)
     dst_labels.mkdir(parents=True, exist_ok=True)
 
-    image_files = list(src_images.glob("*.jpg")) + list(src_images.glob("*.png")) + list(src_images.glob("*.jpeg"))
+    image_files = glob_images(src_images)
     print(f"Augmenting {len(image_files)} images x {target_per_image} = {len(image_files) * target_per_image} total")
 
     # Copy originals first
+    import shutil
     for img_file in tqdm(image_files, desc="Copying originals"):
         label_file = src_labels / f"{img_file.stem}.txt"
         shutil.copy2(img_file, dst_images / img_file.name)

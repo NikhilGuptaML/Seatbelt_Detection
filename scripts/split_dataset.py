@@ -10,6 +10,8 @@ from pathlib import Path
 from collections import defaultdict
 from tqdm import tqdm
 
+from constants import glob_images
+
 SEED = 42
 SPLIT_RATIOS = {"train": 0.8, "val": 0.1, "test": 0.1}
 
@@ -20,7 +22,7 @@ def get_image_class(label_path):
             line = f.readline().strip()
             if line:
                 return int(line.split()[0])
-    except:
+    except Exception:
         pass
     return 0  # default
 
@@ -31,7 +33,7 @@ def main():
     labels_dir = Path("data/yolo/labels")
 
     # Gather all images with their primary class
-    image_files = list(images_dir.glob("*.jpg")) + list(images_dir.glob("*.png")) + list(images_dir.glob("*.jpeg"))
+    image_files = glob_images(images_dir)
     print(f"Found {len(image_files)} images")
 
     # Group by class for stratification

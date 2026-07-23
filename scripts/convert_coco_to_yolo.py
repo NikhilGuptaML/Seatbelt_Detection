@@ -8,12 +8,7 @@ import shutil
 from pathlib import Path
 from tqdm import tqdm
 
-CLASS_MAP = {
-    "seatbelt": 0, "Seatbelt": 0, "seat_belt": 0, "seat-belt": 0,
-    "wearing_seatbelt": 0, "belt": 0, "wearing seatbelt": 0,
-    "no_seatbelt": 1, "no-seatbelt": 1, "without_seatbelt": 1,
-    "no_belt": 1, "not wearing seatbelt": 1, "without seatbelt": 1,
-}
+from constants import CLASS_MAP
 
 def convert_coco_to_yolo(coco_json_path, images_dir, output_images_dir, output_labels_dir):
     """Convert single COCO JSON to YOLO txt files."""
